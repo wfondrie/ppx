@@ -3,7 +3,7 @@
 import logging
 import re
 import socket
-from ftplib import FTP, error_perm, error_temp
+from ftplib import FTP, FTP_TLS, error_perm, error_temp
 from functools import partial
 
 from cloudpathlib import CloudPath
@@ -76,9 +76,17 @@ class FTPParser:
             self.connection = None
 
         if self.connection is None:
-            self.connection = FTP(timeout=self.timeout)
-            self.connection.connect(self.server)
-            self.connection.login()
+            if self.server == "massive-ftp.ucsd.edu":
+                self.connection = FTP_TLS(timeout=self.timeout)
+                self.connection.connect(self.server)
+                self.connection.login()
+                self.connection.prot_p()
+
+            else:
+                self.connection = FTP(timeout=self.timeout)
+                self.connection.connect(self.server)
+                self.connection.login()
+
             self.connection.cwd(self.path if path is None else path)
 
     def connect(self, path=None):
