@@ -208,7 +208,7 @@ class BaseProject(ABC):
         """
         return [f for f in utils.glob(self.local, glob) if f.is_file()]
 
-    def download(self, files, force_=False, silent=False):
+    def download(self, files, force_=False, silent=False, retries=0, wait=3.0):
         """Download files from the remote repository.
 
         These files are downloaded to this project's local data directory
@@ -224,6 +224,10 @@ class BaseProject(ABC):
             Force the files to be downloaded, even if they already exist.
         silent : bool, optional
             Hide download progress bars?
+        retries : int, optional
+            The number of times to retry a failed download.
+        wait : float, optional
+            The number of seconds to wait between download attempts.
 
         Returns
         -------
@@ -242,7 +246,12 @@ class BaseProject(ABC):
             )
 
         return self._parser.download(
-            files, self.local, force_=force_, silent=silent
+            files,
+            self.local,
+            force_=force_,
+            silent=silent,
+            retries=retries,
+            wait=wait,
         )
 
 

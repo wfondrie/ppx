@@ -8,6 +8,7 @@ from ftplib import FTP, error_temp
 import pytest
 
 import ppx
+from ppx.ftp import FTPParser
 
 from . import utils
 
@@ -125,3 +126,27 @@ def test_massive_ccms_peak(tmp_path):
     proj.download(fname)
     files = proj.local_files()
     assert len(files) > 0
+
+
+def test_download_retries(monkeypatch, tmp_path):
+    """A failed download is retried up to `retries` times (#28)."""
+    parser = FTPParser("ftp://ftp.pride.ebi.ac.uk/pride/data/archive")
+    attempts = []
+
+    def flaky(fname, out_file, silent, force_):
+        attempts.append(fname)
+        if len(attempts) < 3:
+            raise error_temp("flaky")
+
+    monkeypatch.setattr(parser, "_download_file", flaky)
+    monkeypatch.setattr("ppx.ftp.time.sleep", lambda _: None)
+
+    out = parser.download(["a.txt"], tmp_path, retries=3)
+    assert len(attempts) == 3  # failed twice, then succeeded
+    assert out == [tmp_path / "a.txt"]
+
+    # Too few retries: the error propagates.
+    attempts.clear()
+    with pytest.raises(error_temp):
+        parser.download(["a.txt"], tmp_path, retries=1)
+    assert len(attempts) == 2

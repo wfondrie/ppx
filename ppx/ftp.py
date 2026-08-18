@@ -3,6 +3,7 @@
 import logging
 import re
 import socket
+import time
 from ftplib import FTP, error_perm, error_temp
 from functools import partial
 
@@ -243,7 +244,15 @@ class FTPParser:
 
         return files + new_files, dirs + new_dirs
 
-    def download(self, files, dest_dir, force_=False, silent=False):
+    def download(
+        self,
+        files,
+        dest_dir,
+        force_=False,
+        silent=False,
+        retries=0,
+        wait=3.0,
+    ):
         """Download the files
 
         Parameters
@@ -256,6 +265,10 @@ class FTPParser:
             Force the files to be redownloaded, even they already exist.
         silent : bool
             Disable the progress bar?
+        retries : int
+            The number of times to retry a failed download.
+        wait : float
+            The number of seconds to wait between download attempts.
 
         """
         files = listify(files)
@@ -272,16 +285,23 @@ class FTPParser:
             out_file = dest_dir / fname
             out_files.append(out_file)
             out_file.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                self._download_file(
-                    fname,
-                    out_file,
-                    silent=silent,
-                    force_=force_,
-                )
-            except OverwriteNewerCloudError:
-                if force_:
-                    raise
+            for attempt in range(retries + 1):
+                try:
+                    self._download_file(
+                        fname,
+                        out_file,
+                        silent=silent,
+                        force_=force_,
+                    )
+                    break
+                except OverwriteNewerCloudError:
+                    if force_:
+                        raise
+                    break
+                except (error_temp, OSError, EOFError):
+                    if attempt >= retries:
+                        raise
+                    time.sleep(wait)
 
         return out_files
 
