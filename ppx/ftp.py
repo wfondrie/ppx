@@ -243,7 +243,9 @@ class FTPParser:
 
         return files + new_files, dirs + new_dirs
 
-    def download(self, files, dest_dir, force_=False, silent=False):
+    def download(
+        self, files, dest_dir, force_=False, silent=False, clear_cache=False
+    ):
         """Download the files
 
         Parameters
@@ -256,6 +258,10 @@ class FTPParser:
             Force the files to be redownloaded, even they already exist.
         silent : bool
             Disable the progress bar?
+        clear_cache : bool
+            When ``dest_dir`` is a cloud storage bucket, delete each file's
+            local cache after it has been uploaded. This keeps the local
+            disk usage to a single file at a time.
 
         """
         files = listify(files)
@@ -282,6 +288,9 @@ class FTPParser:
             except OverwriteNewerCloudError:
                 if force_:
                     raise
+
+            if clear_cache and isinstance(out_file, CloudPath):
+                out_file.clear_cache()
 
         return out_files
 
