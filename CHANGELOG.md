@@ -1,6 +1,8 @@
 # Changelog for ppx
 
 ## [Unreleased]
+### Added
+- Added a `clear_cache` option to `download()` that deletes each file's local cache after it is uploaded, when downloading to a cloud storage bucket. This keeps local disk usage to a single file at a time.
 
 ## [1.5.0]
 ### Fixed

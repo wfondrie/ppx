@@ -208,7 +208,7 @@ class BaseProject(ABC):
         """
         return [f for f in utils.glob(self.local, glob) if f.is_file()]
 
-    def download(self, files, force_=False, silent=False):
+    def download(self, files, force_=False, silent=False, clear_cache=False):
         """Download files from the remote repository.
 
         These files are downloaded to this project's local data directory
@@ -224,6 +224,10 @@ class BaseProject(ABC):
             Force the files to be downloaded, even if they already exist.
         silent : bool, optional
             Hide download progress bars?
+        clear_cache : bool, optional
+            When the project's local directory is a cloud storage bucket,
+            delete each file's local cache after it has been uploaded. This
+            keeps the local disk usage to a single file at a time.
 
         Returns
         -------
@@ -242,7 +246,11 @@ class BaseProject(ABC):
             )
 
         return self._parser.download(
-            files, self.local, force_=force_, silent=silent
+            files,
+            self.local,
+            force_=force_,
+            silent=silent,
+            clear_cache=clear_cache,
         )
 
 
