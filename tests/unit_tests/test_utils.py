@@ -19,7 +19,7 @@ def test_test_url():
     massive = "http://www.google.com"
     assert ppx.utils.test_url(massive) == massive
 
-    wrong = "http://willfondrie.com/blah"
+    wrong = "http://example.com/blah"
     with pytest.raises(requests.HTTPError):
         ppx.utils.test_url(wrong)
 
