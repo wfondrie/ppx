@@ -72,6 +72,20 @@ def get_parser():
     )
 
     parser.add_argument(
+        "--retries",
+        type=int,
+        default=0,
+        help="The number of times to retry a failed download.",
+    )
+
+    parser.add_argument(
+        "--wait",
+        type=float,
+        default=3.0,
+        help="The number of seconds to wait between download attempts.",
+    )
+
+    parser.add_argument(
         "--version",
         action="version",
         help="Get the version of ppx.",
@@ -116,7 +130,7 @@ def main():
     LOGGER.info(
         "Downloading %i files from %s...", len(matches), args.identifier
     )
-    downloaded = proj.download(matches)
+    downloaded = proj.download(matches, retries=args.retries, wait=args.wait)
 
     for local_file in downloaded:
         sys.stdout.write(str(local_file) + "\n")
